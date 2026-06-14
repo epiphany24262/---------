@@ -1,0 +1,54 @@
+# 涨停板事件研报复现 - 全局配置文件
+
+data:
+  source: "akshare"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  force_redownload: false
+
+sample:
+  event_start: "1996-12-16"
+  event_end: "2020-07-31"
+  backtest_start: "2010-12-31"
+  backtest_end: "2020-10-31"
+
+cbbm:
+  K: 50
+  K_robust: 100
+  match_on: "market_cap"
+  exclude_st: true
+  exclude_new: true
+
+event:
+  window_min: 1
+  window_max: 60
+  window_steps: [1, 5, 10, 20, 30, 60]
+
+limit_rules:
+  main_board: 0.10
+  st: 0.05
+  star_st: 0.05
+  starboard: 0.20
+  gem_registration: 0.20
+  tolerance: 0.999
+
+factors:
+  rev_window: 21
+  mom_window_start: 252
+  mom_window_end: 21
+  rebalance_freq: "monthly"
+
+backtest:
+  n_groups: 10
+  weight: "equal"
+  neutralization:
+    - "industry"
+    - "market_cap"
+
+output:
+  figure_dir: "figures"
+  table_dir: "tables"
+  report_dir: "reports"
+  log_dir: "logs"
+  figure_format: "png"
+  figure_dpi: 150

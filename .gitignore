@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Conda
+.envs/
+
+# CSMAR raw data (too large; download separately)
+data/raw/*.parquet
+data/raw/*.json
+!data/raw/trade_calendar.parquet
+
+# Generated outputs (regenerate from notebook)
+figures/*.png
+tables/*.csv
+
+# Keep only final report, exclude technical versions
+reports/reproduction_report.md
+reports/reproduction_report.docx
+reports/reproduction_report.pdf
+reports/submission_checklist.md
+
+# Word temp files
+~$*.docx
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Claude Code
+.claude/
+
+# Project-internal docs (not for submission)
+AI_REPRODUCTION.md
+CLAUDE.md
+
+# One-time audit/import scripts (keep only run_notebook.py + build_report_outputs.py)
+scripts/audit_downloaded_index_data.py
+scripts/audit_reproduction_closeness.py
+scripts/import_index_constitution_free.py
+scripts/compute_derived_index_factor_rankic.py
+scripts/recompute_policy_prepost.py
+
+# Audit logs (for personal record, not submission)
+logs/
