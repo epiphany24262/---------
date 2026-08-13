@@ -2,49 +2,31 @@
 
 本项目复现东方证券《涨停板事件对股票价格行为的影响——因子选股系列研究之七十一》的主要事件研究与因子研究框架。
 
+**复现定位**：本项目是对上述研报的**方法复现**——忠实还原事件识别、CBBM 特征基准、CAAR 聚合与因子构造的方法定义，并对照方向与量级；它不是原创论文，也不是对原研报的官方复核。复现目标不是逐位还原原研报每个数字（那需要同样的 Wind 数据与未披露的处理细节），而是可执行的、可审计的完整方法复现。
+
 ## 1. 运行环境
 
 默认使用 conda 环境 `QuantEnv`，Notebook kernel 使用 `Python (QuantEnv)`。
 
 ```bash
 conda activate QuantEnv
-jupyter notebook notebooks/01_full_reproduction_standalone.ipynb
+jupyter notebook notebooks/Limit_reproduction.ipynb
 ```
 
-打开 Notebook 后执行 `Kernel → Restart & Run All`，完整运行约 **25 分钟**。
+打开 Notebook 后执行 `Kernel → Restart & Run All`，完整运行约 **31 分钟**（2026-06-10 最终执行记录）。
 
 ## 2. 项目概述
 
-- **数据源**：CSMAR（国泰安）学术数据库，通过四川大学授权访问
+- **数据源**：CSMAR（国泰安）学术数据库，通过四川大学授权访问（见 [DATA_ACCESS.md](DATA_ACCESS.md)）
 - **数据覆盖**：4,310 只 A 股（含 330 只退市股），1990-12-19 ~ 2020-12-31
-- **Notebook**：38 个可执行 Cell，独立运行，不依赖任何外部 .py 文件
-- **自检**：24/24 PASS
-- **项目大小**：~641 MB
+- **Notebook**：38 个可执行 Cell（`notebooks/Limit_reproduction.ipynb`），独立运行，不依赖任何外部 .py 文件
+- **自检**：24 项流程性自检，见下文 §7 与重跑结果记录
+- **canonical 结果**（2026-06-10 最终执行）：涨停开板 5 日 CAAR **-1.206%**（原研报 -1.33%）、跌停开板 5 日 CAAR **+0.088%**（原研报 +0.12%）
+- **事件漏斗**：检出 **167,044** → CBBM 匹配 **163,310** → day-5 有效观测 **159,712**（原研报 158,737）
 
-## 3. 数据文件（`data/raw/`）
+## 3. 数据与访问
 
-### CSMAR 主数据（当前使用）
-
-| 文件 | 大小 | 说明 |
-|------|------|------|
-| `daily_prices_csmar.parquet` | 529 MB | 日行情（OHLCV + 复权价 + 涨跌停价 + 市值 + 交易状态），4,310 股，11,097,363 行，1990-12-19 ~ 2020-12-31 |
-| `stock_info_csmar.parquet` | 165 KB | 股票基础信息（上市日期、申万 72 行业、板块、退市状态），5,854 股 |
-| `index_weights_csmar_daily.parquet` | 13 MB | 11 个指数日度权重，4,013,718 行，2010-01-04 ~ 2020-12-31 |
-| `index_weights_csmar_monthly.parquet` | 382 KB | 同上月频版，201,101 行 |
-| `st_history_csmar.parquet` | 120 KB | ST/PT 历史事件，3,807 条，1998-04-28 ~ 2026-06-08 |
-| `no_limit_dates_csmar.parquet` | 66 KB | 无涨跌停限制日期（新股首日、复牌首日等），7,135 条 |
-| `trade_calendar.parquet` | 52 KB | 交易日历，8,797 天，1990-12-19 ~ 2026-12-31 |
-
-### 指数成分与辅助校验
-
-| 文件 | 说明 |
-|------|------|
-| `index_membership_history_index_constitution.parquet` | 免费源 CSI300/500 调入调出历史，来源声明为中证指数公告 |
-| `index_membership_monthly_index_constitution.parquet` | 免费源月末历史成分，保留作审计 |
-| `index_membership_monthly_hs300_csi500_derived.parquet` | CSMAR CSI800 与免费 HS300 派生的 HS300/CSI500 月末成分 |
-| `hs300_current_constituents_download.parquet` / `csi500_current_constituents_download.parquet` | 用户下载当前成分快照，作辅助校验 |
-| `hs300_annual_snapshots_download.parquet` | 用户下载 HS300 年度快照，作低频校验 |
-| `csmar_import_log.json` | CSMAR 数据导入日志 |
+原始数据（CSMAR 日行情、涨跌停价、ST 历史等）位于 `data/raw/`，**不随仓库分发**：CSMAR 数据受机构授权约束，本仓库仅分发数据 schema 与预处理/导入代码。文件清单、schema 与获取方式见 [DATA_ACCESS.md](DATA_ACCESS.md)。
 
 ## 4. 使用的本地 Skills
 
@@ -60,34 +42,32 @@ jupyter notebook notebooks/01_full_reproduction_standalone.ipynb
 | `code-review-and-quality` | 代码质量审查 |
 | `diagnose` | OOM/超时诊断与修复 |
 
-完整 Skills 使用记录见 `logs/skills_used.md`。
+完整 Skills 使用记录保存在本地 `logs/skills_used.md`（审计文件，不随仓库分发）。
 
 ## 5. 文件结构
 
 ```
 ├── README.md
-├── CLAUDE.md                        # 项目规范与指令
-├── AI_REPRODUCTION.md               # 复现详细规格
-├── environment.yml                   # Conda 环境
-├── requirements.txt                  # pip 依赖
-├── config.yaml                       # 全局参数
+├── CLAUDE.md                        # 项目规范与指令（本地）
+├── AI_REPRODUCTION.md               # 复现详细规格（本地）
+├── DATA_ACCESS.md                   # 数据来源、schema 与获取方式
+├── environment.yml                  # Conda 环境（最小可移植 spec）
+├── requirements.txt                 # pip 依赖（可移植清单）
 │
-├── data/raw/                         # 原始数据（CSMAR Parquet）
-├── figures/                          # 输出图表（17 张 PNG）
-├── tables/                           # 输出表格（43 个 CSV）
-├── reports/                          # 中文复现研报与提交版研报（MD/DOCX/PDF）
-├── logs/                             # 复现日志、差异说明、审计记录、Skills 记录
-├── notebooks/                        # Jupyter Notebook（唯一执行入口）
-│   └── 01_full_reproduction_standalone.ipynb
-└── scripts/                          # 辅助脚本（Notebook 不依赖）
+├── data/raw/                        # 原始数据（CSMAR Parquet，不随仓库分发）
+├── figures/                         # 输出图表（17 张 PNG，本地生成）
+├── tables/                          # 输出表格（43 个 CSV，本地生成）
+├── reports/                         # 中文复现研报（MD/DOCX/PDF）
+├── logs/                            # 复现日志、差异说明、审计记录（本地生成，不随仓库分发）
+├── notebooks/                       # Jupyter Notebook（唯一执行入口）
+│   └── Limit_reproduction.ipynb
+└── scripts/                         # 辅助脚本（Notebook 不依赖）
     ├── run_notebook.py
-    ├── audit_downloaded_index_data.py
-    ├── audit_reproduction_closeness.py
-    ├── import_index_constitution_free.py
-    ├── compute_derived_index_factor_rankic.py
-    ├── recompute_policy_prepost.py
+    ├── check_validation_regression.py
     └── build_report_outputs.py
 ```
+
+`figures/`、`tables/`、`logs/` 及若干一次性审计/导入脚本（`scripts/audit_*.py`、`scripts/import_index_constitution_free.py`、`scripts/compute_derived_index_factor_rankic.py`、`scripts/recompute_policy_prepost.py`）为本地生成产物，不随仓库分发；clone 后需运行 Notebook 重新生成。
 
 ## 6. 环境依赖
 
@@ -97,17 +77,43 @@ conda env update -f environment.yml
 pip install -r requirements.txt
 ```
 
-核心依赖：`pandas numpy matplotlib scipy statsmodels openpyxl pyarrow tqdm`
+核心依赖：`pandas numpy scipy matplotlib tqdm pyarrow notebook`（Notebook 实际导入集合；详见 requirements.txt 版本约束）。
 
 ## 7. 复现口径
 
+### 7.1 事件定义与样本
+
 | 参数 | 设定 | 说明 |
 |------|------|------|
-| 涨跌停识别 | CSMAR 交易所官方 `up_limit`/`down_limit` + 未复权 `pre_close` | 不用复权价格 |
+| 涨跌停识别 | CSMAR 交易所官方 `up_limit`/`down_limit` + 未复权 `pre_close`（容差 0.999） | 不用复权价格判断涨跌停（除权日会误判） |
 | 收益计算 | `close_qfq` 前复权价格 | — |
-| 事件定义 | 前一交易日收盘涨停且当日不再收盘涨停 | 触板后开板 |
+| 事件定义 | 前一交易日收盘涨停且当日不再收盘涨停（或当日触板未封板） | 触板后开板；互斥分类：次日开板优先、同日开板 fallback，连板按连续涨停天数归类 |
+| 事件窗口 | 事件日后第 1..60 个交易日，**不含事件日** | — |
 | 样本过滤 | 事件研究：上市满 3 月、非 ST、10% 涨跌幅限制、事件日 ≤ 2020-07-31；因子回测：月频样本延伸至 2020-10-31 | — |
-| CBBM | K=50，事件日前一日流通市值匹配，排除自身/ST/新股 | 等权基准收益 |
+| 退市样本 | 价格面板含 330 只退市股，事件识别全程在含退市股的面板上进行 | 避免幸存者偏差 |
+
+### 7.2 CAAR 聚合定义（重要）
+
+- **canonical（本复现实现）**：`CAAR_t = Σ_{k=1..t} mean_i(AR_i,k)`——每日先对当日所有事件取异常收益横截面均值，再逐日累加（B 定义，notebook Cell 15）。
+- **原研报文字定义**：「平均累计异常收益」更接近逐事件先累计再横截面平均（A 定义）。
+- 本复现面板**非平衡**（每个交易日有有效收益的事件数不同：day1 161,576 → day5 159,712 → day60 155,120），因此 A ≠ B。5 日口径量化差异：**A = -1.1906% vs B = -1.2063%**（差 0.016 个百分点），不改变任何方向性结论。
+- 本复现的已发布数字全部按 B 定义（notebook 实际实现）；**不声称 B 与原研报文字公式完全相同**——原研报文字更接近 A，两种口径在非平衡面板下的差异已如上披露。
+- 涨跌停识别用未复权价格、收益用前复权价格；day 0（事件日）收益不进入 CAAR。
+
+### 7.3 基准（Benchmark）三类口径
+
+| 用途 | 基准 | 说明 |
+|------|------|------|
+| 涨停/跌停主事件 | **CBBM K=50**：事件日前一交易日流通市值最近邻 50 只等权（排除自身/ST/上市<3月/无涨跌停日/市值缺失） | 严格口径，canonical |
+| 政策前后比较 | 50 个市值分桶辅助基准 | 研报 final_reproduction_report.md §3.3 明示，两口径不混用 |
+| 科创板（STAR）事件 | 独立事件池（20% 涨跌幅制度样本） | 与主事件池分离 |
+
+注：K=50 的具体数值来源**未在原研报正文披露**（原研报仅称「与股票市值最接近的一个股票池」）；本项目采用 K=50 并如实标注此出处差异。
+
+### 7.4 因子
+
+| 参数 | 设定 | 说明 |
+|------|------|------|
 | 因子频率 | 月频调仓（月末计算，下月持有） | — |
 | REV | 过去 21 个交易日 | 剔除涨停日 → REV1 |
 | MOM | t-252 至 t-21 | 剔除涨停日 → MOM1 |
@@ -116,37 +122,81 @@ pip install -r requirements.txt
 
 ## 8. 核心结果
 
-| 指标 | CSMAR 复现值 | 原研报 | 方向 |
-|------|-------------|--------|------|
-| 涨停开板 5 日 CBBM CAAR | **-1.256%** | -1.33% | ✅ 一致 |
-| 政策前虚拟 10% 5 日 CAAR | -0.299% | -0.42% | ✅ 更接近原研报 |
+### 8.1 主结果（canonical，2026-06-10 执行）
+
+| 指标 | 复现值（CSMAR） | 原研报 | 方向 |
+|------|----------------|--------|------|
+| 涨停开板 5 日 CAAR | **-1.206%** | -1.33% | ✅ 一致 |
+| 跌停开板 5 日 CAAR | **+0.088%** | +0.12% | ✅ 方向一致 |
+| 政策前虚拟 10% 5 日 CAAR | -0.299% | -0.42% | ✅ 方向一致 |
 | 政策后开板 5 日 CAAR | -1.226% | -1.10% | ✅ 一致 |
-| 跌停开板 5 日 CAAR | 0.417% | 0.12% | ✅ 方向一致 |
 | REV0 → REV1 全市场 RankIC | -5.65% → -0.34% | — | ✅ 反转减弱 |
 | MOM0 → MOM1 全市场 RankIC | -1.02% → +2.91% | — | ✅ 动量增强 |
 | 沪深300 MOM1 RankIC | +7.67% | +8.03% | ✅ 高度接近 |
 
-### 三大核心结论
+事件漏斗（各阶段样本量）：
 
-1. ✅ 涨停开板事件后存在持续显著负向异常收益（5 日 CAAR = -1.256%）
-2. ✅ 真实涨停板相比虚拟触及 10% 导致更强的过度反应
-3. ✅ 剔除涨停日收益后，反转因子(REV)减弱、动量因子(MOM)增强
+```
+检出（资格过滤后识别的事件）      167,044   （原研报 158,737）
+CBBM 匹配（完整 60 日窗口 + 基准） 163,310
+day-5 有效观测                    159,712   （day+5 当日有有效 AR 的事件数）
+```
 
-详见 `tables/table_original_vs_reproduction.csv`、`reports/reproduction_report.md` 和提交版 `reports/final_reproduction_report.md`。提交前文件选择见 `reports/submission_checklist.md`。
+各 horizon 有效 N：day1 161,576 → day5 159,712 → day30 156,862 → day60 155,120（非平衡面板，缺失收益/停牌/数据尾端）。
 
-## 9. 已知限制
+### 8.2 原研报长期路径对照
 
-1. **指数口径**：CSMAR 缺少 CSI_300/CSI_500 独立权重，当前用免费历史 HS300 与 CSMAR CSI800 交集确定沪深300，并以 CSI800 差集派生中证500。少数月份存在 299/301 边界差异。
+原研报表 7 披露的区间列为**分段增量**（图 4 纵轴至 -4.0、正文「幅度有所放缓但累计持续走低」互证）；其累计路径为分段加总的**近似值**（非原研报直接报告的累计数字）：5 日 -1.33% → 10 日 -1.74% → **20 日约 -2.42%** → 40 日约 -3.03% → 50 日约 -3.44%。本复现 B 定义下 60 日累计 -2.978%——方向形态一致，幅度系统性偏小 0.1~0.7 个百分点。
+
+### 8.3 版本说明（重要）
+
+| 版本 | 日期 | 事件数 | 涨停 5 日 CAAR | 状态 |
+|------|------|--------|----------------|------|
+| 中间版 | 2026-06-04 | 181,528 | -1.256%（跌停 +0.417%） | **stale**：pre-fix pipeline 结果（同日/次日开板重复计数未修复） |
+| **canonical** | 2026-06-10 | 167,044 | **-1.206%**（跌停 +0.088%） | 当前有效：互斥分类修复（删 14,484 个重复事件）+ CBBM 向量化重写 + 跌停统一 K=50 |
+
+两个数字的差异来自**版本迭代**（事件集与实现变更），不是同一面板下的定义选择；最终版定义更严格，且数字离原研报更远（偏差 0.124pp vs 0.074pp）——不存在为贴近原研报而调参的证据。除本表外，README 不再出现 -1.256% / +0.417% 作为当前结果。
+
+### 8.4 自检结果
+
+Notebook 内置 24 项流程性自检（Cell 37）与修复后的自检汇总（Cell 36，缺失关键数据硬报错而非静默跳过）。2026-08-13 修复后全量重跑（QuantEnv，nbconvert 完整执行）真实结果：
+
+- **Cell 37 自检：24/24 PASS**（数据加载、事件识别、AR/CAAR/因子计算、图表表格产物、唯一性约束、STAR 等；OVERALL: PASS）
+- **Cell 36 汇总：11/11 行 PASS**，含政策前后 5d CAAR 对照（-0.299%→-1.226% vs 原研报 -0.42%→-1.10%）——此前该行为死代码（检查器读 `pre_policy`、写入方写 `policy_pre`，从不触发），修复后真正执行
+- **回归测试**（`scripts/check_validation_regression.py`）：17/17 PASS
+- 重跑核心数字与 canonical 一致：涨停 5d CAAR -1.206%、跌停 +0.088%、事件 167,044
+
+说明：24 项「PASS」为流程性检查（产物齐备 + 接近度阈值，如 |5d CAAR −(−1.33%)| ≤ 0.5pp），不等于与原研报逐位一致——精确对照见 §8.1，定义差异见 §7.2。
+
+## 9. 统计限制（Statistical Limitations）
+
+- 文中 t 值为**名义（conventional/nominal）推断**：t = CAAR/(se_mean×√day)，隐含所有观测独立的假设；大样本量（day-5 N=159,712）只提高点估计精度，不修复推断基础。
+- **重叠窗口**：同一股票多次开板事件的窗口互相重叠（连板、间隔数日再开板），观测不独立。
+- **横截面依赖**：同一天数百只股票同时开板，共享市场与行业冲击。
+- **事件聚集**：开板事件在不同年份高度聚集（如 2015 年股灾期）。
+- 因此名义 t 值（如涨停 day-5 t≈-67.4）应谨慎解读；本复现未做 cluster bootstrap（超出现有范围），如实披露该限制。
+
+## 10. 已知限制
+
+1. **指数口径**：CSMAR 缺少 CSI_300/CSI_500 独立权重，当前用免费历史 HS300 与 CSMAR CSI800 交集确定沪深300，并以 CSI800 差集派生中证500。少数月份存在 299/301 边界差异。这是派生口径中最弱的一环（HS300 MOM1 RankIC 7.67% vs 原研报 8.03%，偏差 0.36pp）。
 2. **ST 历史**：CSMAR ST 事件从 1998-04-28 开始，此前 ST 状态依赖股票名称推断。
-3. **本地下载 HS300/ZZ500**：当前快照和年度快照已用于辅助校验，但不作为主历史成分表。
+3. **政策前虚拟事件样本**：11,977 个 vs 原研报 10,747 个（5 日 CAAR -0.299% vs -0.42%，方向一致、偏差 0.12pp），早期无涨跌停时期「虚拟触及」的构造无法完全对齐。
+4. **K=50 出处**：原研报未披露 CBBM 股票池大小，见 §7.3。
+5. **本地下载 HS300/ZZ500**：当前快照和年度快照已用于辅助校验，但不作为主历史成分表。
 
-## 10. 迭代历史
+## 11. 迭代历史
 
 | 轮次 | 日期 | 内容 | Gate |
 |------|------|------|------|
 | Round 1 | 2026-06-02 | 早期免费行情数据 + 基础 Notebook | ✅ 运行通过 |
 | Round 2 | 2026-06-03 AM | 口径修正 + 交易所信息 | ✅ 数值偏差 < 3% |
 | Round 3 | 2026-06-03 PM | 早期行情 + 历史指数成分 | ✅ 结论方向一致 |
-| **Round 4** | **2026-06-04** | **CSMAR 全量切换 + 派生指数成分补齐** | **✅ 24/24 PASS** |
+| Round 4 | 2026-06-04 | CSMAR 全量切换 + 派生指数成分补齐 | ✅ 24/24 PASS（数字为 §8.3 中间版，已标 stale） |
+| **Round 5** | **2026-06-10** | **互斥分类修复 + CBBM 向量化 + 跌停统一 K=50** | ✅ **canonical**：-1.206%/+0.088%/167,044 |
+| Round 6 | 2026-08-13 | 自检修复（policy 标签一致性、缺失硬报错）+ 全量重跑 | 见 §8.4（本轮） |
 
-完整迭代记录见 `logs/reproduction_log.md` 和 `logs/skills_used.md`。
+完整迭代记录见本地 `logs/reproduction_log.md`。
+
+## 12. AI 协助披露
+
+本项目在代码骨架、CBBM 向量化实现、数据分析与图表代码、文档组织上使用了 AI 辅助；方法论设计（事件定义、样本过滤、互斥分类、防前视约束）由作者确认定稿。所有结果数字来自 Notebook 实际执行，AI 未生成任何发布数字；关键结论有多重独立路径交叉验证（notebook 输出、final report、tables/ 三处一致）。复现详细规格见 `AI_REPRODUCTION.md`。
