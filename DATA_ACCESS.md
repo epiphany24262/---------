@@ -50,11 +50,12 @@ Notebook 检查以下 5 个文件（Cell 5），缺失即报错：
 
 - CSMAR 原始数据与派生 Parquet 受机构授权约束，**不得**再分发。
 - 原研报 PDF 为东方证券版权作品，仓库不包含其副本；引用信息（标题、作者、日期）见 `reports/final_reproduction_report.md`。
+- 本仓库 `LICENSE`（MIT）仅覆盖原创代码与文档；**东方证券研报与 CSMAR 数据不在 MIT 许可范围内**（各自版权/授权约束见本表与上文）。
 - 仓库内 `tables/`、`figures/` 为本地生成的分析产物（汇总统计，不含原始行情），随复现可重新生成。
 
 ## 6. 发布前注意事项（已记录，未执行）
 
-- **HISTORY_PURGE_REQUIRED_BEFORE_FINAL_PUBLICATION**：Git 历史早期版本曾 tracked 东方证券研报 PDF 与 CSMAR 派生 `trade_calendar.parquet`（当前已从工作区移除）。若最终公开托管，需在发布前 purge 相关历史对象（本仓库明确**不 rewrite history**，此事项留给发布决策）。
+- **HISTORY_PURGE_COMPLETED_20260813**：东方证券研报 PDF 与 CSMAR 派生 `trade_calendar.parquet` 已通过 `git filter-repo --invert-paths`（仅上述两个路径）从全部历史移除；原历史完整备份于本地镜像。工作区数据文件与复现流程不受影响。
 - **REPORT_BINARY_REFRESH_REQUIRED_BEFORE_PUSH**：`reports/final_reproduction_report.docx/pdf` 为 2026-06-04 生成的旧版二进制文件（数字为中间版口径）；`reports/final_reproduction_report.md` 为 canonical 文本。push 前需用最新 MD 重新生成 DOCX/PDF 并确认数字一致（本仓库未覆盖旧二进制）。
 - **AI_REPRODUCTION.md / CLAUDE.md**：本地项目文档（gitignored），不在仓库分发范围；发布前需决定是否纳入。
 
