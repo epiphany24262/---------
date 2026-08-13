@@ -27,6 +27,12 @@ reports/submission_checklist.md
 # Word temp files
 ~$*.docx
 
+# Report binaries: DOCX is local-only (canonical text = final_reproduction_report.md);
+# canonical public PDF = reports/price_limit_event_study_reproduction.pdf
+reports/final_reproduction_report.docx
+reports/final_reproduction_report.pdf
+reports/bak_20260622/
+
 # IDE
 .idea/
 .vscode/

@@ -57,7 +57,7 @@ jupyter notebook notebooks/Limit_reproduction.ipynb
 ├── data/raw/                        # 原始数据（CSMAR Parquet，不随仓库分发）
 ├── figures/                         # 输出图表（17 张 PNG，本地生成）
 ├── tables/                          # 输出表格（43 个 CSV，本地生成）
-├── reports/                         # 中文复现研报（MD/DOCX/PDF）
+├── reports/                         # 中文复现研报（canonical PDF = price_limit_event_study_reproduction.pdf；DOCX 本地生成）
 ├── logs/                            # 复现日志、差异说明、审计记录（本地生成，不随仓库分发）
 ├── notebooks/                       # Jupyter Notebook（唯一执行入口）
 │   └── Limit_reproduction.ipynb

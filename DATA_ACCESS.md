@@ -56,6 +56,6 @@ Notebook 检查以下 5 个文件（Cell 5），缺失即报错：
 ## 6. 发布前注意事项（已记录，未执行）
 
 - **HISTORY_PURGE_COMPLETED_20260813**：东方证券研报 PDF 与 CSMAR 派生 `trade_calendar.parquet` 已通过 `git filter-repo --invert-paths`（仅上述两个路径）从全部历史移除；原历史完整备份于本地镜像。工作区数据文件与复现流程不受影响。
-- **REPORT_BINARY_REFRESH_REQUIRED_BEFORE_PUSH**：`reports/final_reproduction_report.docx/pdf` 为 2026-06-04 生成的旧版二进制文件（数字为中间版口径）；`reports/final_reproduction_report.md` 为 canonical 文本。push 前需用最新 MD 重新生成 DOCX/PDF 并确认数字一致（本仓库未覆盖旧二进制）。
+- **REPORT_BINARY_REFRESH_COMPLETED_20260813**：`reports/price_limit_event_study_reproduction.pdf` 已由 `scripts/build_report_outputs.py` 从 canonical 文本 `reports/final_reproduction_report.md` 重新生成并入库；DOCX（`reports/final_reproduction_report.docx`）仅本地生成，不入库。旧版二进制（2026-06-22 用户版本）备份于本地 `reports/bak_20260622/`（gitignored）。
 - **AI_REPRODUCTION.md / CLAUDE.md**：本地项目文档（gitignored），不在仓库分发范围；发布前需决定是否纳入。
 

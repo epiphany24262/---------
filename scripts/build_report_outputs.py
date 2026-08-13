@@ -855,7 +855,8 @@ def main():
             continue
         blocks = parse_markdown(md_path.read_text(encoding="utf-8").splitlines(), md_path.parent)
         docx_path = md_path.with_suffix(".docx")
-        pdf_path = md_path.with_suffix(".pdf")
+        # Canonical public PDF name (tracked); DOCX stays local-only.
+        pdf_path = ROOT / "reports" / "price_limit_event_study_reproduction.pdf"
         build_docx(blocks, docx_path)
         build_pdf(blocks, pdf_path)
         print(f"Wrote {docx_path}")
