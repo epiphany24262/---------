@@ -2,6 +2,7 @@
 import csv
 from html import escape
 from pathlib import Path
+import os
 import re
 
 from docx import Document
@@ -636,10 +637,18 @@ def build_docx(blocks, docx_path):
 
 
 def register_chinese_font():
-    candidates = [
+    # Font search order: $REPORT_CJK_FONT override first, then common Windows /
+    # macOS / Linux CJK font paths. First existing font wins.
+    candidates = []
+    env_font = os.environ.get("REPORT_CJK_FONT")
+    if env_font:
+        candidates.append(Path(env_font))
+    candidates += [
         Path(r"C:\Windows\Fonts\simsun.ttc"),
         Path(r"C:\Windows\Fonts\simhei.ttf"),
         Path(r"C:\Windows\Fonts\msyh.ttc"),
+        Path("/System/Library/Fonts/PingFang.ttc"),
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
     ]
     for font_path in candidates:
         if font_path.exists():
