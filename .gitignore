@@ -13,7 +13,6 @@ __pycache__/
 # CSMAR raw data (too large; download separately)
 data/raw/*.parquet
 data/raw/*.json
-!data/raw/trade_calendar.parquet
 
 # Generated outputs (regenerate from notebook)
 figures/*.png
